@@ -155,6 +155,14 @@ jobs:
           - 缩放不增加原始位图素材的细节，较高倍率会增加渲染工作量；未全面验证游戏贴图、文字和战斗性能。这些验证不代表其他机器或所有游戏场景均已覆盖。以上画面大小功能适用于 Windows 助手。
           NOTES
           fi
+          if [[ "$RELEASE_TAG" == v5.11.1 ]]; then
+            cat >> "$RUNNER_TEMP/notes.md" <<'NOTES'
+
+          ## v5.11.1 Windows 修复
+          - 修复 Windows 助手无法识别4399造梦5新版入口的问题：兼容 z 开头的入口文件及其对应SWF编号，同时保留旧版 v 开头命名。
+          - 仍限制在原有4399官方资源目录，并验证入口页与SWF编号一致。
+          NOTES
+          fi
           if [[ "$RELEASE_TAG" == v5.2.0 ]]; then
             echo "注意：v5.2.0尚无游戏文件下载按钮，请优先使用v5.2.1；直接游戏链接可能被防盗链拦截。" >> "$RUNNER_TEMP/notes.md"
           fi
