@@ -183,18 +183,20 @@ function frameURL(bytes) {
   if(bytes.length>2_500_000)throw failure('官方专题页面过大。');
   const matches=new Set([...bytes.toString('utf8').matchAll(/game_url_arr\s*\[\s*5\s*\]\s*=\s*['"]([^'"]+)['"]/gi)].map(m=>m[1]));
   const value=[...matches][0];
-  if(matches.size!==1||!new RegExp('^'+AUTO_BASE.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'v[0-9]{3,12}[a-z]{0,8}\\.htm$').test(value))throw failure('无法唯一识别造梦5官方入口，未使用旧版地址。');
+  if(matches.size!==1||!new RegExp('^'+AUTO_BASE.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'[vz][0-9]{3,12}[a-z]{0,8}\\.htm$').test(value))throw failure('无法唯一识别造梦5官方入口，未使用旧版地址。');
   return value;
 }
 function discovery(frame,bytes) {
   if(bytes.length>2_500_000||frameURL(Buffer.from(`game_url_arr[5]='${frame}'`))!==frame)throw failure('官方游戏页面无效。');
-  const pattern=new RegExp('^'+AUTO_BASE.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'v[0-9]{3,12}\\.swf$');
+  const pattern=new RegExp('^'+AUTO_BASE.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'[vz][0-9]{3,12}\\.swf$');
   const values=new Set();
   for(const match of bytes.toString('utf8').matchAll(/(?:src|value)\s*=\s*['"]([^'"]+\.swf)['"]/gi)) {
     try {const url=new URL(match[1],frame).href;if(pattern.test(url))values.add(url);}catch{}
   }
   const gameURL=[...values][0];
-  if(values.size!==1||path.posix.basename(new URL(frame).pathname).match(/^v\d+/)[0]!==path.posix.basename(new URL(gameURL).pathname,'.swf'))throw failure('官方游戏文件路径不明确或与版本不符。');
+  const frameId=path.posix.basename(new URL(frame).pathname).match(/^([vz]\d{3,12})[a-z]{0,8}\.htm$/)?.[1];
+  const gameId=path.posix.basename(new URL(gameURL).pathname).match(/^([vz]\d{3,12})\.swf$/)?.[1];
+  if(values.size!==1||!frameId||!gameId||frameId!==gameId)throw failure('官方游戏文件路径不明确或与版本不符。');
   return {frameURL:frame,gameURL,filename:path.posix.basename(new URL(gameURL).pathname)};
 }
 async function inspectClient(exe) {
